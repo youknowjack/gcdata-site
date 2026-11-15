@@ -366,8 +366,25 @@ async function runQuery(conn) {
       wrap.scrollTop = 0;
       wrap.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    if (typeof window.mixpanel !== 'undefined') {
+      window.mixpanel.track('explore_query_run', {
+        sql,
+        rows: rows.length,
+        elapsed_s: parseFloat(elapsed),
+        snapshot: SNAPSHOT,
+      });
+    }
+    if (typeof gtag !== 'undefined') {
+      gtag('event', 'explore_query_run', { rows: rows.length, elapsed_s: parseFloat(elapsed), snapshot: SNAPSHOT });
+    }
   } catch (err) {
     setStatus("Error: " + err.message);
+    if (typeof window.mixpanel !== 'undefined') {
+      window.mixpanel.track('explore_query_error', { sql, error: err.message, snapshot: SNAPSHOT });
+    }
+    if (typeof gtag !== 'undefined') {
+      gtag('event', 'explore_query_error', { error: err.message, snapshot: SNAPSHOT });
+    }
   } finally {
     btn.disabled = false;
     document.getElementById("spinner-overlay").classList.remove("active");
